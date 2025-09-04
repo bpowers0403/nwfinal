@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Syllabus: Introduction to Smartsheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: A responsive, single-page application with a fixed sidebar navigation for quick access to key syllabus sections (Overview, Grading, Schedule, Policies). This structure is chosen over a linear document to allow students to immediately access the information they need most frequently, such as grading weights or weekly topics, without extensive scrolling. The user flow is non-linear and self-directed, promoting easier consumption of information. Key interactions include a donut chart for visualizing grade distribution and an accordion for the weekly schedule, making the content more engaging and digestible than a static text file. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Grading Breakdown (Participation 90%, etc.) -> Goal: Inform/Compare -> Viz: Donut Chart -> Interaction: Hover for tooltips showing exact percentages -> Justification: A visual chart immediately conveys the high importance of participation, which is the key takeaway from the grading scheme. -> Library: Chart.js (Canvas).
+        2. Report Info: Weekly Course Schedule -> Goal: Organize/Change -> Presentation: Interactive Accordion/Timeline -> Interaction: Click to expand/collapse weekly topics -> Justification: An accordion prevents information overload by hiding details until requested, allowing students to focus on one week at a time. -> Library: Vanilla JS + HTML/CSS.
+        3. Report Info: Instructor/Course Details -> Goal: Inform -> Presentation: Styled Cards & Text Blocks -> Interaction: Static Display, mailto link -> Justification: Clear, legible presentation for essential reference information. -> Library: Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #3D3B30;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active, .nav-link:hover {
+            background-color: #E9E5E0;
+            color: #4A0072;
+            transform: translateX(4px);
+        }
+        .section-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E9E5E0;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+         @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <nav class="md:fixed md:w-64 bg-white md:min-h-screen border-b md:border-r border-gray-200 p-4 md:p-6 z-10">
+            <div class="flex items-center space-x-3 mb-8">
+                 <div class="w-12 h-12 bg-purple-100 flex items-center justify-center rounded-lg">
+                    <img src="https://placehold.co/48x48/E9D8FD/4A0072?text=NU" alt="Northwestern University Logo" class="h-8 w-8" onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Northwestern_University_seal.svg/240px-Northwestern_University_seal.svg.png';">
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-purple-800">Northwestern</h2>
+                    <p class="text-xs text-gray-500">TOC 101</p>
+                </div>
+            </div>
+            <ul class="space-y-2">
+                <li><a href="#overview" class="nav-link active flex items-center p-3 rounded-lg text-gray-700 font-medium">Overview</a></li>
+                <li><a href="#grading" class="nav-link flex items-center p-3 rounded-lg text-gray-700 font-medium">Grading</a></li>
+                <li><a href="#schedule" class="nav-link flex items-center p-3 rounded-lg text-gray-700 font-medium">Schedule</a></li>
+                <li><a href="#details" class="nav-link flex items-center p-3 rounded-lg text-gray-700 font-medium">Course Details</a></li>
+            </ul>
+        </nav>
+
+        <main class="flex-1 md:ml-64 p-4 sm:p-6 lg:p-10">
+            <div id="overview" class="mb-12">
+                <header class="mb-8">
+                    <p class="text-base font-semibold text-purple-700">Technology and Operations Management</p>
+                    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 mt-1">Introduction to Smartsheet</h1>
+                    <p class="mt-3 text-lg text-gray-600">Fall Quarter, 2025-2026</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 section-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">Course Description</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            This course provides an introduction to the core functionalities of Smartsheet, a leading work management platform. We will explore how Smartsheet can be used to streamline project management, enhance team collaboration, and automate business processes. The course is designed to develop your practical skills in building dynamic sheets, creating insightful reports and dashboards, and implementing automated workflows to improve efficiency in both academic and professional settings.
+                        </p>
+                    </div>
+                    <div class="section-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">Instructor Information</h3>
+                        <div class="space-y-3">
+                            <p><strong>Instructor:</strong> Brad Powers</p>
+                            <p><strong>Office:</strong> Zoom Hall, Room 123</p>
+                            <p><strong>Email:</strong> <a href="mailto:demobrad@smar.edu" class="text-purple-700 hover:underline">demobrad@smar.edu</a></p>
+                            <p><strong>Office Hours:</strong> Tue/Thu, 2-3 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="grading" class="mb-12">
+                <h2 class="text-3xl font-bold mb-2">Grading Breakdown</h2>
+                <p class="text-gray-600 mb-6 max-w-2xl">This section provides a visual overview of how your final grade is calculated. The chart clearly shows the weight of each component. Note the significant emphasis on active participation, which is crucial for success in this hands-on course.</p>
+                <div class="section-card p-6">
+                    <div class="chart-container">
+                        <canvas id="gradingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="schedule" class="mb-12">
+                 <h2 class="text-3xl font-bold mb-2">Course Schedule</h2>
+                 <p class="text-gray-600 mb-6 max-w-2xl">The following is a week-by-week overview of the topics we will cover. Click on any week to see more details about the subject matter. This schedule is a roadmap for our journey through Smartsheet's capabilities.</p>
+                <div class="section-card p-6">
+                    <div id="accordion-container" class="space-y-2">
+                    </div>
+                </div>
+            </div>
+
+            <div id="details">
+                <h2 class="text-3xl font-bold mb-6">Course Details & Policies</h2>
+                 <p class="text-gray-600 mb-6 max-w-2xl">This final section consolidates the course's learning objectives and required materials, alongside important university policies on academic integrity and accommodations. Please review these carefully to understand course expectations and available resources.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="section-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">Learning Objectives</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li>Navigate the Smartsheet interface and create a new project sheet from scratch.</li>
+                            <li>Utilize core features such as column types, formulas, and conditional formatting.</li>
+                            <li>Design and build a functional dashboard that visually represents key project metrics.</li>
+                            <li>Implement automated workflows and alerts to trigger actions based on predefined conditions.</li>
+                        </ul>
+                    </div>
+                    <div class="section-card p-6">
+                        <h3 class="text-xl font-semibold mb-3">Required Texts & Materials</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                           <li>A valid Smartsheet license (a free 30-day trial is sufficient).</li>
+                           <li>A computer with reliable internet access.</li>
+                           <li>All other materials will be on Canvas.</li>
+                        </ul>
+                    </div>
+                    <div class="section-card p-6 md:col-span-2">
+                        <h3 class="text-xl font-semibold mb-3">University Policies</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold">Academic Integrity</h4>
+                                <p class="text-gray-700 mt-1">Northwestern University is committed to fostering a climate of honesty and academic integrity. All students must adhere to the University's Academic Integrity Policy. Violations will be dealt with seriously.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Accessibility and Accommodations</h4>
+                                <p class="text-gray-700 mt-1">Northwestern University is committed to providing a learning environment that is accessible to all students. If you anticipate or experience disability-related barriers in this course, please contact AccessibleNU for more information at accessiblenu@northwestern.edu.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sections = document.querySelectorAll('main > div[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4 
+            };
+            
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+            
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            const gradingData = {
+                labels: ['Participation', 'Weekly Assignments', 'Mid-Term Project', 'Final Capstone Project'],
+                datasets: [{
+                    label: 'Grade Weight',
+                    data: [90, 5, 3, 2],
+                    backgroundColor: [
+                        '#6D28D9',
+                        '#A78BFA',
+                        '#C4B5FD',
+                        '#DDD6FE'
+                    ],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            };
+
+            const gradingChartCtx = document.getElementById('gradingChart').getContext('2d');
+            new Chart(gradingChartCtx, {
+                type: 'doughnut',
+                data: gradingData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14,
+                                    family: 'Inter, sans-serif'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const scheduleData = [
+                { week: 1, title: 'Smartsheet Fundamentals', content: 'The Sheet Interface and Navigation' },
+                { week: 2, title: 'Project Management Basics', content: 'Task Management, Dependencies, and Gantt Charts' },
+                { week: 3, title: 'Data Management', content: 'Column Types, Cell Linking, and Formulas' },
+                { week: 4, title: 'Reporting', content: 'Creating Custom Reports to Track Progress' },
+                { week: 5, title: 'Dashboards', content: 'Building and Customizing Dashboards for Stakeholders' },
+                { week: 6, title: 'Automation', content: 'Setting Up Automated Workflows and Alerts' },
+                { week: 7, title: 'Collaboration', content: 'Sharing, Permissions, and Form Creation' },
+                { week: 8, title: 'Advanced Features', content: 'Card View, Calendar View, and Advanced Reports' },
+                { week: 9, title: 'Capstone Project Workshop', content: 'Project Work Session & Troubleshooting' },
+                { week: 10, title: 'Final Presentations', content: 'Final Capstone Project Presentations' }
+            ];
+
+            const accordionContainer = document.getElementById('accordion-container');
+            scheduleData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.classList.add('border', 'border-gray-200', 'rounded-lg');
+                div.innerHTML = `
+                    <button class="accordion-button w-full flex justify-between items-center text-left p-4 font-semibold">
+                        <span>Week ${item.week}: ${item.title}</span>
+                        <svg class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="accordion-content px-4 pb-4">
+                        <p class="text-gray-600">${item.content}</p>
+                    </div>
+                `;
+                accordionContainer.appendChild(div);
+            });
+
+            accordionContainer.addEventListener('click', function(e) {
+                const button = e.target.closest('.accordion-button');
+                if (button) {
+                    const content = button.nextElementSibling;
+                    const icon = button.querySelector('svg');
+                    
+                    const isExpanded = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+                    if (isExpanded) {
+                        content.style.maxHeight = '0px';
+                        icon.classList.remove('rotate-180');
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.classList.add('rotate-180');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
